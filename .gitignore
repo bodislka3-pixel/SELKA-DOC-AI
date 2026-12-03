@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+selka-doc-env/
+# مخرجات مولّدة (تُعاد بناؤها من /data)
+index/
+*.sqlite
+*.db
+*.log
+.streamlit/secrets.toml
