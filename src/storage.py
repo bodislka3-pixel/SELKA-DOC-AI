@@ -1,3 +1,4 @@
+
 import sqlite3
 from pathlib import Path
 from contextlib import closing
@@ -54,3 +55,14 @@ def get_chunks(db_path):
         """).fetchall()
 
     return [dict(row) for row in rows]
+
+
+def delete_file_chunks(db_path, source_file):
+    """Delete all stored chunks belonging to a source file."""
+
+    with closing(sqlite3.connect(db_path)) as connection:
+        with connection:
+            connection.execute(
+                "DELETE FROM chunks WHERE source_file = ?",
+                (source_file,)
+            )

@@ -1,8 +1,9 @@
+
 from pathlib import Path
 
 from whoosh import index
 from whoosh.fields import Schema, ID, TEXT, NUMERIC
-from whoosh.qparser import QueryParser
+from whoosh.qparser import QueryParser, OrGroup
 
 
 def initialize_index(index_dir):
@@ -54,7 +55,9 @@ def search_chunks(index_dir, query, limit=10):
 
     with ix.searcher() as searcher:
         parsed_query = QueryParser(
-            "text", ix.schema
+            "text",
+            ix.schema,
+            group=OrGroup
         ).parse(query)
 
         results = searcher.search(parsed_query, limit=limit)
@@ -68,3 +71,23 @@ def search_chunks(index_dir, query, limit=10):
             }
             for result in results
         ]
+
+
+def delete_indexed_source(index_dir, source_file):
+    """Delete all indexed chunks belonging to a source file."""
+
+    path = Path(index_dir)
+
+    if not index.exists_in(str(path)):
+        return
+
+    ix = index.open_dir(str(path))
+    writer = ix.writer()
+
+    try:
+        writer.delete_by_term("source_file", source_file)
+        writer.commit()
+
+    except Exception:
+        writer.cancel()
+        raise
