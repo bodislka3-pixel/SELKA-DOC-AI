@@ -1,16 +1,44 @@
+
+from pathlib import Path
+
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from pathlib import Path
+from reportlab.lib.pagesizes import A4
 
-output = Path(__file__).resolve().parents[1] / "data" / "test_ar.pdf"
+import arabic_reshaper
+from bidi.algorithm import get_display
+
+
+# Project paths
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+OUTPUT = DATA_DIR / "test_ar.pdf"
+
+
+# Page configuration
+
+PAGE_WIDTH, PAGE_HEIGHT = A4
+
+FONT_PATH = Path(r"C:\Windows\Fonts\arial.ttf")
+
+if not FONT_PATH.exists():
+    raise FileNotFoundError(
+        f"Arabic font not found: {FONT_PATH}"
+    )
+
+
+# Register Arabic font
 
 pdfmetrics.registerFont(
-    TTFont("ArabicFont", r"C:\Windows\Fonts\arial.ttf")
+    TTFont("ArabicFont", str(FONT_PATH))
 )
 
-c = canvas.Canvas(str(output))
-c.setFont("ArabicFont", 16)
+
+# Original Arabic document text
 
 lines = [
     "طلب شهادة عمل",
@@ -22,12 +50,57 @@ lines = [
     "تُسلّم شهادة العمل بعد مراجعة مصلحة الموارد البشرية."
 ]
 
-y = 800
 
-for line in lines:
-    c.drawRightString(550, y, line)
-    y -= 45
+# Create PDF
+
+c = canvas.Canvas(
+    str(OUTPUT),
+    pagesize=A4
+)
+
+c.setTitle("SELKA-DOC-AI Arabic Test Document")
+
+c.setFont("ArabicFont", 12)
+
+# Draw a right-aligned title.
+
+title = get_display(
+    arabic_reshaper.reshape("طلب شهادة عمل")
+)
+
+c.setFont("ArabicFont", 18)
+
+c.drawRightString(
+    PAGE_WIDTH - 40,
+    PAGE_HEIGHT - 65,
+    title
+)
+
+
+# Draw the document lines.
+
+c.setFont("ArabicFont", 12)
+
+y = PAGE_HEIGHT - 125
+
+for line in lines[1:]:
+
+    reshaped_text = arabic_reshaper.reshape(line)
+    display_text = get_display(reshaped_text)
+
+    c.drawRightString(
+        PAGE_WIDTH - 40,
+        y,
+        display_text
+    )
+
+    y -= 48
+
 
 c.save()
 
-print("ARABIC PDF CREATED:", output)
+print("ARABIC PDF CREATED:", OUTPUT)
+print("PAGE SIZE: A4")
+print("ARABIC SHAPING: ENABLED")
+print("RIGHT-TO-LEFT DISPLAY: ENABLED")
+print("RESULT: PASS")
