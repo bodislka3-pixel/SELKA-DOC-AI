@@ -8,3 +8,6 @@ index/
 *.db
 *.log
 .streamlit/secrets.toml
+# Local test documents and uploaded user files
+data/test_ar.pdf
+data/uploads/
