@@ -1,13 +1,21 @@
-__pycache__/
+﻿__pycache__/
 *.pyc
 .venv/
 selka-doc-env/
-# مخرجات مولّدة (تُعاد بناؤها من /data)
-index/
+# Generated runtime data
+/index/
+/whoosh/
 *.sqlite
+*.sqlite3
 *.db
 *.log
 .streamlit/secrets.toml
-# Local test documents and uploaded user files
-data/test_ar.pdf
-data/uploads/
+# Local documents and uploads
+/data/test_ar.pdf
+/data/uploads/
+/uploads/
+/test_ar.pdf
+/test_fr.pdf
+.env
+.env.*
+!.env.example
